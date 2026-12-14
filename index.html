@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Verbum — Estudo Bíblico Offline (Arquivo Único)</title>
+  <title>Verbum - Estudo Bíblico</title>
   <style>
 /* ==========================================================================
    Verbum — Folha de Estilos (HTML + CSS + Python + SQLite)
@@ -3392,7 +3392,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
       <div class="page">
         <header class="doc-header"><h1>${escapeHtml(title)}</h1><div class="doc-meta">Escopo: <strong>${escapeHtml(scopeDesc)}</strong> • Tradução: <strong>${escapeHtml(bibleObj.short_title)} — ${escapeHtml(bibleObj.name)}</strong> • Exportado em ${escapeHtml(nowLocalStr())}</div></header>
         ${sections.join("\n") || '<p class="empty">Nenhuma seção selecionada.</p>'}
-        <footer class="doc-footer">Gerado pelo aplicativo Verbum — Estudo Bíblico Offline</footer>
+        <footer class="doc-footer">Gerado pelo aplicativo Verbum - Estudo Bíblico</footer>
       </div>
       ${autoPrint ? "<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script>" : ""}
     </body></html>`;
@@ -3667,6 +3667,10 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 
     // Backup / Restaurar JSON
     $("#btnBackupJson").addEventListener("click", () => {
+      if (window.AndroidBridge && AndroidBridge.saveFile) {
+        AndroidBridge.saveFile(`verbum-backup-${todayIso()}.json`, "application/json", JSON.stringify(store, null, 2));
+        return;
+      }
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -3720,6 +3724,11 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 
     $("#btnExportHtml").addEventListener("click", async () => {
       const doc = await generateExportHtml(false);
+      if (window.AndroidBridge && AndroidBridge.saveFile) {
+        AndroidBridge.saveFile(`estudo-biblico-${todayIso()}.html`, "text/html", doc);
+        $("#exportModal").classList.add("hidden");
+        return;
+      }
       const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -3732,6 +3741,12 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 
     $("#btnExportPdf").addEventListener("click", async () => {
       const doc = await generateExportHtml(true);
+      if (window.AndroidBridge && AndroidBridge.printHtml) {
+        AndroidBridge.printHtml(doc, "Caderno de Estudos Bíblicos — Verbum");
+        $("#exportModal").classList.add("hidden");
+        showToast("Abrindo impressão: escolha Salvar como PDF");
+        return;
+      }
       const win = window.open("", "_blank");
       if (win) {
         win.document.open();
@@ -4086,7 +4101,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
     if (!vObj) return;
     const ref = `${getBook(state.bookId).name} ${state.chapter}:${vObj.verse}`;
     const version = getBible(state.bibleId).short_title;
-    const text = `“${vObj.plain}”\n\n— *${ref}* (${version})\n📖 Verbum — Estudo Bíblico Offline`;
+    const text = `“${vObj.plain}”\n\n— *${ref}* (${version})\n📖 Verbum - Estudo Bíblico`;
     if (navigator.share) {
       try { await navigator.share({ title: ref, text }); return; }
       catch (err) { if (err && err.name === "AbortError") return; }
