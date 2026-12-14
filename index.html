@@ -1916,6 +1916,178 @@ body.hide-strongs .strong-chip {
     }
     .backup-bar button { flex: 1; }
     
+
+/* ==========================================================================
+   MELHORIAS: leitura de hoje, áudio, progresso, acessibilidade e mobile
+   ========================================================================== */
+body { display: flex; flex-direction: column; height: 100dvh; }
+.topbar { flex-shrink: 0; box-shadow: 0 1px 10px rgba(60, 45, 20, 0.06); }
+.workspace { flex: 1; min-height: 0; height: auto; }
+button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.icon-btn, .pill-btn { min-height: 38px; }
+.pane-tab { min-height: 42px; }
+.book-item { min-height: 40px; }
+.ch-btn { min-height: 40px; position: relative; }
+.ch-btn.read { border-color: var(--gold); background: var(--accent-soft); font-weight: 700; }
+.ch-btn.read::after { content: "✓"; font-size: 10px; color: var(--gold); margin-left: 3px; vertical-align: super; }
+.ch-btn.active.read { background: var(--accent); color: #fff; }
+.ch-btn.active.read::after { color: #ffe9a8; }
+.hl-swatch { width: 26px; height: 26px; }
+.btn-ghost-sm, .btn-primary-sm { min-height: 38px; }
+.verse-row.speaking { background: var(--accent-soft); border-left-color: var(--gold); box-shadow: inset 0 0 0 1px var(--border); }
+.verse-row.daily-range { box-shadow: inset 3px 0 0 var(--gold); }
+.pane-center { position: relative; }
+.chapter-progress { height: 4px; background: var(--surface-alt); flex-shrink: 0; }
+.chapter-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.12s linear; }
+.daily-card {
+  max-width: 820px; margin: 0 auto 22px; border: 1px solid var(--gold);
+  background: linear-gradient(160deg, var(--surface), var(--accent-soft));
+  border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+  font-family: var(--font-ui); font-size: 14px; line-height: 1.5;
+}
+.daily-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; flex-wrap: wrap; }
+.daily-head h2 { font-family: var(--font-serif); font-size: 20px; margin: 0; flex: 1; min-width: 170px; }
+.daily-meta { color: var(--text-muted); font-size: 12.5px; width: 100%; }
+.daily-streak { font-weight: 700; color: var(--gold); background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; font-size: 12px; }
+.daily-toggle { min-height: 40px; }
+.daily-body { padding: 0 16px 16px; }
+.daily-votd { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.daily-votd .votd-label { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--gold); }
+.daily-votd blockquote { font-family: var(--font-serif); font-size: 16.5px; line-height: 1.6; margin: 5px 0; }
+.daily-votd .votd-ref { font-weight: 700; color: var(--accent); font-size: 13px; }
+.daily-portions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.daily-portion { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
+.daily-portion.done { border-color: var(--gold); opacity: .86; }
+.daily-portion .track { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--gold); }
+.daily-portion .ref { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
+.daily-portion .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+.daily-check { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; min-height: 40px; }
+.daily-check input { width: 21px; height: 21px; accent-color: var(--accent); }
+.daily-note { color: var(--text-muted); font-size: 12.5px; margin-top: 10px; }
+.audio-controls { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.audio-controls button:disabled { opacity: .42; cursor: not-allowed; }
+#btnChapterRead[aria-pressed="true"] { border-color: var(--gold); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+@media (max-width: 860px) {
+  .workspace { height: auto; margin-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  .daily-portions { grid-template-columns: 1fr; }
+  .daily-card { border-radius: 14px; }
+  .chapter-actions .btn-ghost-sm { flex: 1 1 42%; }
+  .audio-controls { width: 100%; }
+  .audio-controls button { flex: 1; }
+  .icon-btn, .pill-btn { min-height: 42px; min-width: 42px; }
+  .hl-swatch { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ==========================================================================
+   MOBILE: LEITURA PRIMEIRO (feedback do Iram — texto com a maior altura)
+   ========================================================================== */
+@media (max-width: 860px) {
+  body { height: 100dvh; }
+  .workspace { flex: 1; min-height: 0; margin-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .pane-center { display: flex; flex-direction: column; min-height: 0; }
+  .reader-scroll { flex: 1; min-height: 0; padding: 10px 14px 118px; }
+
+  /* Topbar fina em 2 linhas: marca+ícones / referência */
+  .topbar { padding: 4px 8px; gap: 4px 6px; }
+  .topbar-left, .topbar-right { gap: 4px; }
+  .brand { gap: 6px; }
+  .brand-mark { width: 24px; height: 24px; font-size: 13px; border-radius: 7px; }
+  .brand-text strong { font-size: 14px; }
+  .icon-btn, .pill-btn { height: 34px; min-height: 34px; min-width: 34px; padding: 0 6px; }
+  .theme-switcher { padding: 3px 6px; gap: 5px; }
+  .theme-dot { width: 15px; height: 15px; }
+  #btnStrongs::before { content: "S"; font-weight: 800; font-size: 13px; }
+  .topbar-center { gap: 5px; }
+  .nav-arrow { width: 32px; height: 32px; font-size: 18px; flex-shrink: 0; }
+  .jump-form { height: 32px; }
+  .jump-input { padding: 4px 10px; font-size: 14px; min-width: 0; }
+  .jump-submit { padding: 0 14px; }
+  .popover { top: 82px; }
+
+  /* Abas de versões baixas */
+  .bible-tabs-bar { padding: 3px 6px 0; gap: 2px; }
+  .bible-tab { padding: 5px 9px; font-size: 12.5px; }
+  .bible-tab.active { padding-bottom: 6px; }
+  .chapter-progress { height: 3px; }
+
+  /* Cabeçalho do capítulo: título + ações-ícone numa linha só */
+  .chapter-header { flex-direction: row; align-items: center; padding: 5px 10px; gap: 8px; }
+  .chapter-header > div:first-child { min-width: 0; flex: 1; }
+  .chapter-title { font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chapter-subtitle { display: none; }
+  .chapter-actions { width: auto; flex-wrap: nowrap; gap: 4px; align-items: center; }
+  .audio-controls { width: auto; flex-wrap: nowrap; gap: 4px; }
+  .chapter-actions .btn-ghost-sm {
+    flex: 0 0 auto; width: 36px; height: 36px; min-height: 36px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0; border-radius: 9px;
+  }
+  .chapter-actions .btn-ghost-sm::before { font-size: 16px; line-height: 1; }
+  #btnAudioPlay::before { content: "▶"; }
+  .audio-controls[data-state="playing"] #btnAudioPlay::before { content: "⏸"; }
+  .audio-controls[data-state="paused"] #btnAudioPlay::before { content: "⏵"; }
+  #btnAudioStop::before { content: "⏹"; font-size: 13px; }
+  #btnAudioPause, #btnAudioResume { display: none; }
+  #btnChapterRead::before { content: "✓"; font-weight: 800; }
+  #btnShareVerse::before { content: "↗"; }
+  #btnCopyChapter::before { content: "⧉"; }
+  #btnBookmarkVerse::before { content: "☆"; }
+  #btnBookmarkVerse.active::before { content: "★"; color: var(--gold); }
+
+  /* Barra do versículo: fileira fina fixa acima da navegação inferior */
+  .verse-toolbar {
+    position: fixed; left: 8px; right: 8px;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    z-index: 46; flex-wrap: nowrap; gap: 6px; padding: 6px 8px;
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .verse-toolbar-ref { min-width: 0; font-size: 12.5px; white-space: nowrap; }
+  .hl-palette { gap: 4px; flex: 1; justify-content: center; }
+  .hl-swatch { width: 24px; height: 24px; flex-shrink: 0; }
+  .verse-toolbar .btn-ghost-sm {
+    width: 36px; height: 36px; min-height: 36px; padding: 0; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0; border-radius: 9px;
+  }
+  .verse-toolbar .btn-ghost-sm::before { font-size: 16px; line-height: 1; }
+  #btnOpenNote::before { content: "✎"; }
+  #btnOpenXrefs::before { content: "⇄"; }
+
+  /* Cartão de hoje compacto; recolhido mostra só a linha do título */
+  .daily-card { margin-bottom: 14px; }
+  .daily-head { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; }
+  .daily-head h2 { font-size: 16px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .daily-streak { padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+  .daily-toggle { min-height: 34px; padding: 4px 10px; white-space: nowrap; }
+  .daily-card.collapsed .daily-meta { display: none; }
+  .daily-meta { font-size: 12px; }
+  .daily-body { padding: 0 12px 12px; }
+
+  .verse-row { padding: 6px 6px; }
+  .mobile-bottom-nav { height: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .mob-nav-btn { font-size: 10.5px; }
+  .mob-nav-btn .mob-ico { font-size: 16px; }
+}
+
+@media (max-width: 860px) {
+  /* Só a marca "V" no mobile: nome ocupava a linha e empurrava os ícones */
+  .brand-text { display: none; }
+  .hl-swatch { width: 22px; height: 22px; }
+  .hl-palette { gap: 3px; }
+}
+@media (max-width: 380px) {
+  .icon-btn, .pill-btn { min-width: 30px; padding: 0 4px; }
+  .theme-switcher { padding: 3px 4px; gap: 4px; }
+  .theme-dot { width: 13px; height: 13px; }
+  .verse-toolbar-ref { display: none; }
+  .hl-swatch { width: 20px; height: 20px; }
+  .chapter-actions .btn-ghost-sm { width: 33px; height: 34px; min-height: 34px; }
+}
+
   </style>
 </head>
 <body>
@@ -2093,6 +2265,7 @@ body.hide-strongs .strong-chip {
     <!-- PAINEL CENTRAL: LEITOR BÍBLICO -->
     <main class="pane pane-center" id="paneCenter">
       <div class="bible-tabs-bar" id="bibleTabsBar" role="tablist" aria-label="Traduções da Bíblia"></div>
+      <div class="chapter-progress" aria-hidden="true"><div class="chapter-progress-fill" id="chapterProgressFill"></div></div>
 
       <div class="chapter-header">
         <div>
@@ -2100,8 +2273,16 @@ body.hide-strongs .strong-chip {
           <div id="chapterSubtitle" class="chapter-subtitle"></div>
         </div>
         <div class="chapter-actions">
-          <button type="button" id="btnCopyChapter" class="btn-ghost-sm">Copiar versículo</button>
-          <button type="button" id="btnBookmarkVerse" class="btn-ghost-sm">☆ Favoritar</button>
+          <span class="audio-controls" role="group" aria-label="Áudio do capítulo">
+            <button type="button" id="btnAudioPlay" class="btn-ghost-sm" aria-label="Ouvir o capítulo a partir do versículo selecionado">▶ Ouvir</button>
+            <button type="button" id="btnAudioPause" class="btn-ghost-sm" aria-label="Pausar a leitura em áudio" disabled>⏸ Pausar</button>
+            <button type="button" id="btnAudioResume" class="btn-ghost-sm" aria-label="Continuar a leitura em áudio" disabled>⏵ Continuar</button>
+            <button type="button" id="btnAudioStop" class="btn-ghost-sm" aria-label="Parar a leitura em áudio" disabled>⏹ Parar</button>
+          </span>
+          <button type="button" id="btnChapterRead" class="btn-ghost-sm" aria-pressed="false" aria-label="Marcar este capítulo como lido">Marcar capítulo como lido</button>
+          <button type="button" id="btnShareVerse" class="btn-ghost-sm" title="Compartilhar versículo" aria-label="Compartilhar o versículo selecionado">↗ Compartilhar</button>
+          <button type="button" id="btnCopyChapter" class="btn-ghost-sm" title="Copiar versículo" aria-label="Copiar o versículo selecionado">Copiar versículo</button>
+          <button type="button" id="btnBookmarkVerse" class="btn-ghost-sm" title="Favoritar versículo" aria-label="Favoritar o versículo selecionado">☆ Favoritar</button>
         </div>
       </div>
 
@@ -2116,11 +2297,12 @@ body.hide-strongs .strong-chip {
           <button type="button" class="hl-swatch hl-orange" data-hl="orange" title="Laranja"></button>
           <button type="button" class="hl-swatch hl-clear" data-hl="none" title="Remover destaque">✕</button>
         </div>
-        <button type="button" id="btnOpenNote" class="btn-ghost-sm">✎ Anotar</button>
-        <button type="button" id="btnOpenXrefs" class="btn-ghost-sm">⇄ Ref. Cruzadas</button>
+        <button type="button" id="btnOpenNote" class="btn-ghost-sm" title="Anotar" aria-label="Anotar no versículo selecionado">✎ Anotar</button>
+        <button type="button" id="btnOpenXrefs" class="btn-ghost-sm" title="Referências cruzadas" aria-label="Ver referências cruzadas do versículo selecionado">⇄ Ref. Cruzadas</button>
       </div>
 
       <article class="reader-scroll" id="readerScroll">
+        <section class="daily-card" id="dailyCard" aria-label="Leitura bíblica de hoje"></section>
         <div class="verses-container" id="versesContainer"></div>
         <footer class="chapter-footer">
           <button type="button" id="btnFooterPrev" class="btn-nav-lg">← Capítulo anterior</button>
@@ -2305,6 +2487,8 @@ body.hide-strongs .strong-chip {
         start_date: todayIso(),
         progress: {}, // planKey -> { "1": "date", ... }
       },
+      daily: { done: {}, collapsed: false }, // "dia:trilha" -> data
+      chaptersRead: {}, // "livro:capitulo" -> data
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -2317,6 +2501,8 @@ body.hide-strongs .strong-chip {
         bookmarks: parsed.bookmarks || {},
         history: Array.isArray(parsed.history) ? parsed.history : [],
         plan: { ...def.plan, ...(parsed.plan || {}), progress: (parsed.plan && parsed.plan.progress) || {} },
+        daily: { ...def.daily, ...(parsed.daily || {}), done: (parsed.daily && parsed.daily.done) || {} },
+        chaptersRead: parsed.chaptersRead || {},
       };
     } catch (_) {
       return def;
@@ -2464,7 +2650,7 @@ body.hide-strongs .strong-chip {
   function parseReference(query) {
     const q = (query || "").trim();
     if (!q) return null;
-    const isJobAccent = /^j[óÓ]\b/i.test(q);
+    const isJobAccent = /^jó(?=[\s\d.]|$)/i.test(q);
     const m = q.match(/^([1-3]?\s*[A-Za-zÀ-ÿ\.]+)\s+(\d+)(?:\s*[:.,]\s*(\d+))?$/);
     const aliases = cache.meta.aliases;
     const normKey = (str) => normStr(str).replace(/[^a-z0-9]/g, "");
@@ -2582,7 +2768,8 @@ body.hide-strongs .strong-chip {
     const btns = [];
     for (let c = 1; c <= b.chapters; c++) {
       const active = b.id === state.bookId && c === state.chapter ? "active" : "";
-      btns.push(`<button type="button" class="ch-btn ${active}" data-ch="${c}">${c}</button>`);
+      const read = store.chaptersRead && store.chaptersRead[`${b.id}:${c}`] ? "read" : "";
+      btns.push(`<button type="button" class="ch-btn ${active} ${read}" data-ch="${c}" aria-label="Capítulo ${c}${read ? ", já lido" : ""}" title="Capítulo ${c}${read ? " (lido)" : ""}">${c}</button>`);
     }
     $("#chapterGrid").innerHTML = btns.join("");
   }
@@ -2605,6 +2792,7 @@ body.hide-strongs .strong-chip {
   }
 
   async function loadChapter(bookId, chapter, focusVerse = 1, scrollSmooth = true, recordHistory = true) {
+    if (audioState.active && (audioState.bookId !== bookId || audioState.chapter !== chapter || audioState.bibleId !== state.bibleId)) stopAudio();
     const book = getBook(bookId);
     chapter = Math.max(1, Math.min(chapter, book.chapters));
     state.bookId = bookId;
@@ -2673,6 +2861,8 @@ body.hide-strongs .strong-chip {
     renderBooksList();
     renderChapterGrid();
     renderVerses(bibleObj, cmpBibles, verses);
+    updateChapterReadButton();
+    updateChapterProgress();
 
     const targetV = verses.some((v) => v.verse === state.selectedVerse) ? state.selectedVerse : verses[0]?.verse || 1;
     selectVerse(targetV, scrollSmooth);
@@ -2719,14 +2909,14 @@ body.hide-strongs .strong-chip {
           `<div class="parallel-col" data-ver="${escapeHtml(bibleObj.short_title)}"><span class="verse-num">${v.verse}</span>${v.html}${buildBadges(v)}</div>`,
           ...cmpBibles.map((cb) => `<div class="parallel-col" data-ver="${escapeHtml(cb.short_title)}"><span class="verse-num">${v.verse}</span>${v.compare[cb.id] || '<em class="empty-state">—</em>'}</div>`),
         ].join("");
-        parts.push(`<div class="verse-row parallel-verse-grid ${hlCls}" style="${colStyle}" data-verse="${v.verse}">${colsHtml}</div>`);
+        parts.push(`<div class="verse-row parallel-verse-grid ${hlCls} ${isDailyRangeVerse(bookIdOfChapter(), v.verse) ? "daily-range" : ""}" style="${colStyle}" data-verse="${v.verse}">${colsHtml}</div>`);
       }
     } else {
       for (const v of verses) {
         for (const h of v.headings) parts.push(`<h3 class="section-heading">${escapeHtml(h)}</h3>`);
         const hlCls = v.highlight ? `hl-${v.highlight}` : "";
         parts.push(
-          `<div class="verse-row ${hlCls}" data-verse="${v.verse}">` +
+          `<div class="verse-row ${hlCls} ${isDailyRangeVerse(state.bookId, v.verse) ? "daily-range" : ""}" data-verse="${v.verse}">` +
             `<span class="verse-num">${v.verse}</span>` +
             `<span class="verse-text">${v.html}</span>` +
             `${buildBadges(v)}` +
@@ -3498,12 +3688,16 @@ body.hide-strongs .strong-chip {
           bookmarks: parsed.bookmarks || {},
           history: Array.isArray(parsed.history) ? parsed.history : [],
           plan: parsed.plan || store.plan,
+          daily: parsed.daily ? { done: {}, collapsed: false, ...parsed.daily, done: parsed.daily.done || {} } : store.daily,
+          chaptersRead: parsed.chaptersRead || store.chaptersRead || {},
         };
         saveStore();
         applyVisualPrefs();
         renderLibraryTab();
         renderReadingPlan();
+        renderChapterGrid();
         await loadChapter(state.bookId, state.chapter, state.selectedVerse, false, false);
+        renderDailyCard();
         showToast("Backup restaurado com sucesso!");
       } catch (err) {
         showToast("Erro ao restaurar backup: " + err.message);
@@ -3575,6 +3769,41 @@ body.hide-strongs .strong-chip {
       }
     });
 
+    // Áudio, compartilhar, capítulo lido e progresso (melhorias)
+    $("#btnAudioPlay").addEventListener("click", () => {
+      if (audioState.active && !audioState.paused) {
+        if ("speechSynthesis" in window) window.speechSynthesis.pause();
+        audioState.paused = true;
+        updateAudioButtons();
+      } else if (audioState.paused) {
+        audioState.paused = false;
+        if ("speechSynthesis" in window) window.speechSynthesis.resume();
+        updateAudioButtons();
+      } else {
+        startAudio();
+      }
+    });
+    $("#btnAudioPause").addEventListener("click", () => {
+      if ("speechSynthesis" in window && audioState.active) { window.speechSynthesis.pause(); audioState.paused = true; updateAudioButtons(); }
+    });
+    $("#btnAudioResume").addEventListener("click", () => {
+      if ("speechSynthesis" in window && audioState.paused) { audioState.paused = false; window.speechSynthesis.resume(); updateAudioButtons(); }
+    });
+    $("#btnAudioStop").addEventListener("click", stopAudio);
+    window.addEventListener("beforeunload", () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); });
+    $("#btnShareVerse").addEventListener("click", shareSelectedVerse);
+    $("#btnChapterRead").addEventListener("click", () => {
+      if (!store.chaptersRead) store.chaptersRead = {};
+      const key = chapterReadKey();
+      if (store.chaptersRead[key]) { delete store.chaptersRead[key]; showToast("Capítulo desmarcado."); }
+      else { store.chaptersRead[key] = todayIso(); showToast(`✓ ${getBook(state.bookId).name} ${state.chapter} marcado como lido.`); }
+      saveStore();
+      updateChapterReadButton();
+      renderChapterGrid();
+    });
+    $("#readerScroll").addEventListener("scroll", updateChapterProgress, { passive: true });
+    updateAudioButtons();
+
     // Atalhos de teclado
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
@@ -3586,6 +3815,314 @@ body.hide-strongs .strong-chip {
     });
   }
 
+
+  // --------------------------------------------------------------------------
+  // MELHORIAS: LEITURA DE HOJE (4 TRILHAS), ÁUDIO, COMPARTILHAR, CAPÍTULO LIDO
+  // --------------------------------------------------------------------------
+  const NTLH_ID = 8;
+  const DAILY_START = "2026-12-14"; // Dia 1
+  const DAILY_TRACKS = [
+    { key: "ot", label: "Velho Testamento" },
+    { key: "nt", label: "Novo Testamento" },
+    { key: "ps", label: "Salmos" },
+    { key: "pv", label: "Provérbios" },
+  ];
+  let dailySequences = null;
+  let dailyRange = null; // { bookId, chapter, from, to }
+
+  function bookIdOfChapter() { return state.bookId; }
+  function isDailyRangeVerse(bookId, verse) {
+    return Boolean(dailyRange && dailyRange.bookId === bookId && dailyRange.chapter === state.chapter && verse >= dailyRange.from && verse <= dailyRange.to);
+  }
+
+  function buildDailySequences() {
+    if (dailySequences) return dailySequences;
+    const seqFor = (bookIds) => {
+      const out = [];
+      for (const bid of bookIds) {
+        const b = getBook(bid);
+        b.vpc.forEach((count, ci) => {
+          for (let v = 1; v <= count; v++) out.push([bid, ci + 1, v]);
+        });
+      }
+      return out;
+    };
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    dailySequences = {
+      ot: seqFor(range(1, 39).filter((id) => id !== 19 && id !== 20)),
+      nt: seqFor(range(40, 66)),
+      pv: seqFor([20]),
+    };
+    return dailySequences;
+  }
+
+  // Porção de uma trilha num dia (dia 1 = índice 0). Dia 1 exato conforme o
+  // combinado; depois ~13 (VT), ~15 (NT) e ~8 (Provérbios) versículos/dia.
+  function dailyPortion(trackKey, dayIndex) {
+    if (trackKey === "ps") {
+      const chapter = (dayIndex % 150) + 1;
+      return { track: trackKey, refs: [[19, chapter, 1]], psalmChapter: chapter,
+               label: `Salmo ${chapter}`, open: { book: 19, chapter, verse: 1, to: getBook(19).vpc[chapter - 1] } };
+    }
+    const seq = buildDailySequences()[trackKey];
+    const firstSize = trackKey === "nt" ? 25 : trackKey === "pv" ? 7 : 13;
+    const size = dayIndex === 0 ? firstSize : trackKey === "nt" ? 15 : trackKey === "pv" ? 8 : 13;
+    const step = trackKey === "nt" ? 15 : trackKey === "pv" ? 8 : 13;
+    const offset = dayIndex === 0 ? 0 : firstSize + (dayIndex - 1) * step;
+    const refs = [];
+    for (let i = 0; i < size; i++) refs.push(seq[(offset + i) % seq.length]);
+    // Rótulo agrupado por livro/capítulo
+    const groups = [];
+    for (const [b, c, v] of refs) {
+      const last = groups[groups.length - 1];
+      if (last && last.b === b && last.c === c && v === last.to + 1) last.to = v;
+      else groups.push({ b, c, from: v, to: v });
+    }
+    const label = groups.map((g) => `${getBook(g.b).name} ${g.c}:${g.from}${g.to > g.from ? "-" + g.to : ""}`).join(" • ");
+    const [ob, oc, ov] = refs[0];
+    const sameChapter = refs.filter(([b, c]) => b === ob && c === oc);
+    return { track: trackKey, refs, label, open: { book: ob, chapter: oc, verse: ov, to: sameChapter[sameChapter.length - 1][2] } };
+  }
+
+  function dailyDayComplete(day) {
+    const done = (store.daily && store.daily.done) || {};
+    return DAILY_TRACKS.every((t) => done[`${day}:${t.key}`]);
+  }
+  function dailyCurrentDay() {
+    let day = 1;
+    while (dailyDayComplete(day)) day++;
+    return day;
+  }
+  function dailyCompletedCount() {
+    const done = (store.daily && store.daily.done) || {};
+    const days = new Set(Object.keys(done).map((k) => Number(k.split(":")[0])).filter((n) => n >= 1));
+    let count = 0;
+    for (const d of days) if (dailyDayComplete(d)) count++;
+    return count;
+  }
+
+  const VOTD_REFS = [
+    [1, 1, 1], [19, 23, 1], [43, 3, 16], [20, 3, 5], [40, 11, 28],
+    [19, 118, 24], [45, 8, 28], [50, 4, 13], [23, 41, 10], [19, 46, 1],
+    [19, 121, 1], [48, 5, 22], [24, 29, 11], [19, 19, 14],
+  ];
+  function votdRefForToday() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const doy = Math.floor((now - start) / 86400000);
+    return VOTD_REFS[doy % VOTD_REFS.length];
+  }
+
+  async function renderDailyCard() {
+    const card = $("#dailyCard");
+    if (!card || !cache.meta) return;
+    if (!store.daily) store.daily = { done: {}, collapsed: false };
+    if (window.matchMedia("(max-width: 860px)").matches && !store.daily.mobileCollapsedDefault) {
+      store.daily.collapsed = true;
+      store.daily.mobileCollapsedDefault = true;
+      saveStore();
+    }
+    const day = dailyCurrentDay();
+    const completed = dailyCompletedCount();
+    const beforeStart = todayIso() < DAILY_START;
+    const collapsed = Boolean(store.daily.collapsed);
+    card.classList.toggle("collapsed", collapsed);
+    const portions = DAILY_TRACKS.map((t) => ({ ...t, portion: dailyPortion(t.key, day - 1) }));
+    const doneCount = portions.filter((p) => store.daily.done[`${day}:${p.key}`]).length;
+
+    card.innerHTML = `
+      <div class="daily-head">
+        <h2>🌅 Leitura de hoje</h2>
+        <span class="daily-streak" title="Constância na leitura diária">🔥 ${completed} ${completed === 1 ? "dia concluído" : "dias concluídos"}</span>
+        <button type="button" class="btn-ghost-sm daily-toggle" id="btnDailyToggle" aria-expanded="${!collapsed}" aria-label="${collapsed ? "Expandir" : "Recolher"} o cartão da leitura de hoje">${collapsed ? "Expandir ▾" : "Recolher ▴"}</button>
+        <div class="daily-meta">${beforeStart ? "Sua leitura começa amanhã, 14/12/2026 • " : ""}Dia ${day} • Velho Testamento, Novo Testamento, Salmos e Provérbios • NTLH • cerca de 10 minutos • ${doneCount} de 4 porções lidas</div>
+      </div>
+      <div class="daily-body" ${collapsed ? 'style="display:none"' : ""}>
+        <div class="daily-votd" id="dailyVotd"><span class="votd-label">Versículo do dia</span><blockquote>Carregando…</blockquote></div>
+        <div class="daily-portions">
+          ${portions.map((p) => {
+            const done = Boolean(store.daily.done[`${day}:${p.key}`]);
+            return `<div class="daily-portion ${done ? "done" : ""}">
+              <span class="track">${escapeHtml(p.label)}</span>
+              <span class="ref">${escapeHtml(p.portion.label)}</span>
+              <div class="actions">
+                <button type="button" class="btn-primary-sm" data-daily-open="${p.key}" aria-label="Abrir ${escapeHtml(p.portion.label)} na NTLH">Abrir</button>
+                <label class="daily-check"><input type="checkbox" data-daily-check="${p.key}" ${done ? "checked" : ""} ${beforeStart ? "disabled" : ""} aria-label="Marcar ${escapeHtml(p.label)} como lido" /> Lida</label>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+        <p class="daily-note">${beforeStart ? "Você já pode abrir e conhecer as porções do Dia 1. As caixinhas para marcar ficam disponíveis a partir de amanhã." : "Sem pressa e sem atraso: se não concluir hoje, a mesma leitura continua aqui esperando por você."}</p>
+      </div>`;
+
+    $("#btnDailyToggle").addEventListener("click", () => {
+      store.daily.collapsed = !store.daily.collapsed;
+      saveStore();
+      renderDailyCard();
+    });
+    card.querySelectorAll("[data-daily-open]").forEach((btn) => btn.addEventListener("click", async () => {
+      const p = portions.find((x) => x.key === btn.dataset.dailyOpen);
+      if (!p) return;
+      dailyRange = { bookId: p.portion.open.book, chapter: p.portion.open.chapter, from: p.portion.open.verse, to: p.portion.open.to };
+      if (state.bibleId !== NTLH_ID) {
+        state.bibleId = NTLH_ID;
+        state.compareIds = state.compareIds.filter((id) => id !== NTLH_ID);
+        renderBibleTabs();
+        renderComparePopover();
+      }
+      $("#workspace").classList.remove("mobile-left", "mobile-right");
+      setMobNavActive("read");
+      await loadChapter(p.portion.open.book, p.portion.open.chapter, p.portion.open.verse, true);
+      showToast(`${p.portion.label} (NTLH)`);
+    }));
+    card.querySelectorAll("[data-daily-check]").forEach((cb) => cb.addEventListener("change", () => {
+      const key = `${day}:${cb.dataset.dailyCheck}`;
+      if (cb.checked) store.daily.done[key] = todayIso();
+      else delete store.daily.done[key];
+      saveStore();
+      const finished = dailyDayComplete(day);
+      renderDailyCard();
+      showToast(finished ? `🎉 Dia ${day} concluído! Que Deus abençoe sua leitura.` : cb.checked ? "Porção marcada como lida. 🙏" : "Porção desmarcada.");
+    }));
+
+    // Versículo do dia lido do texto NTLH embutido
+    try {
+      const [vb, vc, vv] = votdRefForToday();
+      const ntlh = await ensureBibleLoaded(NTLH_ID);
+      const raw = ntlh?.[String(vb)]?.[String(vc)]?.[String(vv)] || "";
+      const text = stripVerseMarkup(raw);
+      const box = $("#dailyVotd");
+      if (box && text) {
+        const refLabel = `${getBook(vb).name} ${vc}:${vv}`;
+        box.innerHTML = `<span class="votd-label">Versículo do dia</span>
+          <blockquote>“${escapeHtml(text)}”</blockquote>
+          <span class="votd-ref">${escapeHtml(refLabel)} (NTLH)</span>
+          <button type="button" class="btn-ghost-sm" id="btnVotdOpen" aria-label="Abrir ${escapeHtml(refLabel)} na NTLH" style="margin-left:8px">Abrir</button>`;
+        $("#btnVotdOpen").addEventListener("click", async () => {
+          dailyRange = { bookId: vb, chapter: vc, from: vv, to: vv };
+          if (state.bibleId !== NTLH_ID) { state.bibleId = NTLH_ID; renderBibleTabs(); renderComparePopover(); }
+          await loadChapter(vb, vc, vv, true);
+        });
+      }
+    } catch (_) { /* cartão segue sem o versículo do dia */ }
+  }
+
+  // ---- Áudio do capítulo (speechSynthesis pt-BR) ----
+  const audioState = { active: false, paused: false, index: 0, bookId: null, chapter: null, bibleId: null };
+  function updateAudioButtons() {
+    const play = $("#btnAudioPlay"), pause = $("#btnAudioPause"), resume = $("#btnAudioResume"), stop = $("#btnAudioStop");
+    if (!play) return;
+    play.disabled = false;
+    pause.disabled = !audioState.active || audioState.paused;
+    resume.disabled = !audioState.paused;
+    stop.disabled = !audioState.active;
+    const audioBox = play.closest(".audio-controls");
+    if (audioBox) audioBox.dataset.state = audioState.paused ? "paused" : (audioState.active ? "playing" : "idle");
+    if (audioState.paused) {
+      play.textContent = "⏵ Continuar";
+      play.title = "Continuar a leitura em áudio";
+      play.setAttribute("aria-label", "Continuar a leitura em áudio");
+    } else if (audioState.active) {
+      play.textContent = "⏸ Pausar";
+      play.title = "Pausar a leitura em áudio";
+      play.setAttribute("aria-label", "Pausar a leitura em áudio");
+    } else {
+      play.textContent = "▶ Ouvir";
+      play.title = "Ouvir o capítulo a partir do versículo selecionado";
+      play.setAttribute("aria-label", "Ouvir o capítulo a partir do versículo selecionado");
+    }
+  }
+  function clearSpeaking() { $$(".verse-row.speaking").forEach((el) => el.classList.remove("speaking")); }
+  function stopAudio() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioState.active = false;
+    audioState.paused = false;
+    clearSpeaking();
+    updateAudioButtons();
+  }
+  function speakVerseAt(index) {
+    const verses = state.currentVerses;
+    if (!audioState.active || index >= verses.length) { stopAudio(); return; }
+    audioState.index = index;
+    const v = verses[index];
+    clearSpeaking();
+    const row = $(`.verse-row[data-verse="${v.verse}"]`);
+    if (row) {
+      row.classList.add("speaking");
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    selectVerse(v.verse, false);
+    const book = getBook(state.bookId);
+    const intro = index === audioState.startIndex ? `${book.name}, capítulo ${state.chapter}. ` : "";
+    const utter = new SpeechSynthesisUtterance(`${intro}Versículo ${v.verse}. ${v.plain}`);
+    utter.lang = "pt-BR";
+    utter.rate = 0.95;
+    const voice = window.speechSynthesis.getVoices().find((vc) => /^pt[-_]BR/i.test(vc.lang)) ||
+                  window.speechSynthesis.getVoices().find((vc) => /^pt/i.test(vc.lang));
+    if (voice) utter.voice = voice;
+    utter.onend = () => { if (audioState.active && !audioState.paused) speakVerseAt(index + 1); };
+    utter.onerror = (e) => { if (e.error !== "canceled" && e.error !== "interrupted" && audioState.active) speakVerseAt(index + 1); };
+    window.speechSynthesis.speak(utter);
+  }
+  function startAudio() {
+    if (!("speechSynthesis" in window)) { showToast("Este navegador não oferece leitura em voz alta."); return; }
+    if (!state.currentVerses.length) { showToast("Nenhum versículo para ouvir neste capítulo."); return; }
+    window.speechSynthesis.cancel();
+    const startIdx = Math.max(0, state.currentVerses.findIndex((v) => v.verse === state.selectedVerse));
+    audioState.active = true;
+    audioState.paused = false;
+    audioState.startIndex = startIdx;
+    audioState.bookId = state.bookId;
+    audioState.chapter = state.chapter;
+    audioState.bibleId = state.bibleId;
+    updateAudioButtons();
+    speakVerseAt(startIdx);
+  }
+
+  // ---- Compartilhar versículo ----
+  async function shareSelectedVerse() {
+    const vObj = state.currentVerses.find((v) => v.verse === state.selectedVerse);
+    if (!vObj) return;
+    const ref = `${getBook(state.bookId).name} ${state.chapter}:${vObj.verse}`;
+    const version = getBible(state.bibleId).short_title;
+    const text = `“${vObj.plain}”\n\n— *${ref}* (${version})\n📖 Verbum — Estudo Bíblico Offline`;
+    if (navigator.share) {
+      try { await navigator.share({ title: ref, text }); return; }
+      catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Versículo copiado — é só colar no WhatsApp. 💬");
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Versículo copiado — é só colar no WhatsApp. 💬"); }
+      catch (__) { showToast(text.slice(0, 90)); }
+      ta.remove();
+    }
+  }
+
+  // ---- Capítulo lido + progresso de rolagem ----
+  function chapterReadKey() { return `${state.bookId}:${state.chapter}`; }
+  function updateChapterReadButton() {
+    const btn = $("#btnChapterRead");
+    if (!btn) return;
+    const read = Boolean(store.chaptersRead && store.chaptersRead[chapterReadKey()]);
+    btn.textContent = read ? "✓ Capítulo lido" : "Marcar capítulo como lido";
+    btn.setAttribute("aria-pressed", String(read));
+    btn.setAttribute("aria-label", read ? "Desmarcar este capítulo como lido" : "Marcar este capítulo como lido");
+  }
+  function updateChapterProgress() {
+    const scroller = $("#readerScroll");
+    const fill = $("#chapterProgressFill");
+    if (!scroller || !fill) return;
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const pct = max > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)) : 0;
+    fill.style.width = `${pct}%`;
+  }
+
   // --------------------------------------------------------------------------
   // BOOT
   // --------------------------------------------------------------------------
@@ -3594,8 +4131,11 @@ body.hide-strongs .strong-chip {
     bindEvents();
     try {
       cache.meta = await decompressPayload("vb-meta");
+      // Correção dos aliases embutidos: Jó (18) ≠ Jo/João (43); Jn/Jonas (32)
+      Object.assign(cache.meta.aliases, { jo: 43, joao: 43, jn: 32, jonas: 32, job: 18 });
       if (!state.bibleId || !cache.meta.bibles.some((b) => b.id === state.bibleId)) {
-        state.bibleId = cache.meta.bibles[0].id;
+        const ntlh = cache.meta.bibles.find((b) => /^NTLH/i.test(b.code) || /^NTLH/i.test(b.short_title));
+        state.bibleId = ntlh ? ntlh.id : cache.meta.bibles[0].id;
       }
       renderBibleTabs();
       renderComparePopover();
@@ -3603,6 +4143,7 @@ body.hide-strongs .strong-chip {
       renderBooksList();
       renderChapterGrid();
       await loadChapter(state.bookId, state.chapter, state.selectedVerse, false, false);
+      renderDailyCard();
       $("#bootOverlay").classList.add("hidden");
     } catch (err) {
       $("#bootOverlay").innerHTML = `<strong>Erro ao carregar Verbum Offline</strong><p>${escapeHtml(err.message)}</p>`;
