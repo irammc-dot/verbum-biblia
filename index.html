@@ -1936,7 +1936,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 .hl-swatch { width: 26px; height: 26px; }
 .btn-ghost-sm, .btn-primary-sm { min-height: 38px; }
 .verse-row.speaking { background: var(--accent-soft); border-left-color: var(--gold); box-shadow: inset 0 0 0 1px var(--border); }
-.verse-row.daily-range { box-shadow: inset 3px 0 0 var(--gold); }
+.verse-row.daily-range { box-shadow: inset 4px 0 0 var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 8px; }
 .pane-center { position: relative; }
 .chapter-progress { height: 4px; background: var(--surface-alt); flex-shrink: 0; }
 .chapter-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.12s linear; }
@@ -3844,11 +3844,11 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
     { key: "pv", label: "Provérbios" },
   ];
   let dailySequences = null;
-  let dailyRange = null; // { bookId, chapter, from, to }
+  let dailyRange = null; // [{ b, c, from, to }, ...] todos os trechos da porção, mesmo atravessando capítulos
 
   function bookIdOfChapter() { return state.bookId; }
   function isDailyRangeVerse(bookId, verse) {
-    return Boolean(dailyRange && dailyRange.bookId === bookId && dailyRange.chapter === state.chapter && verse >= dailyRange.from && verse <= dailyRange.to);
+    return Boolean(dailyRange && dailyRange.some((g) => g.b === bookId && g.c === state.chapter && verse >= g.from && verse <= g.to));
   }
 
   function buildDailySequences() {
@@ -3877,8 +3877,10 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
   function dailyPortion(trackKey, dayIndex) {
     if (trackKey === "ps") {
       const chapter = (dayIndex % 150) + 1;
+      const last = getBook(19).vpc[chapter - 1];
       return { track: trackKey, refs: [[19, chapter, 1]], psalmChapter: chapter,
-               label: `Salmo ${chapter}`, open: { book: 19, chapter, verse: 1, to: getBook(19).vpc[chapter - 1] } };
+               groups: [{ b: 19, c: chapter, from: 1, to: last }],
+               label: `Salmo ${chapter}`, open: { book: 19, chapter, verse: 1, to: last } };
     }
     const seq = buildDailySequences()[trackKey];
     const firstSize = trackKey === "nt" ? 25 : trackKey === "pv" ? 7 : 13;
@@ -3897,7 +3899,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
     const label = groups.map((g) => `${getBook(g.b).name} ${g.c}:${g.from}${g.to > g.from ? "-" + g.to : ""}`).join(" • ");
     const [ob, oc, ov] = refs[0];
     const sameChapter = refs.filter(([b, c]) => b === ob && c === oc);
-    return { track: trackKey, refs, label, open: { book: ob, chapter: oc, verse: ov, to: sameChapter[sameChapter.length - 1][2] } };
+    return { track: trackKey, refs, groups, label, open: { book: ob, chapter: oc, verse: ov, to: sameChapter[sameChapter.length - 1][2] } };
   }
 
   function dailyDayComplete(day) {
@@ -3979,7 +3981,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
     card.querySelectorAll("[data-daily-open]").forEach((btn) => btn.addEventListener("click", async () => {
       const p = portions.find((x) => x.key === btn.dataset.dailyOpen);
       if (!p) return;
-      dailyRange = { bookId: p.portion.open.book, chapter: p.portion.open.chapter, from: p.portion.open.verse, to: p.portion.open.to };
+      dailyRange = p.portion.groups;
       if (state.bibleId !== NTLH_ID) {
         state.bibleId = NTLH_ID;
         state.compareIds = state.compareIds.filter((id) => id !== NTLH_ID);
