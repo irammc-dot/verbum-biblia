@@ -3117,15 +3117,28 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
   // --------------------------------------------------------------------------
   function renderReadingPlan() {
     const plansObj = cache.meta.plans;
+    const disabled = store.plan.key === "none";
     const planKey = plansObj[store.plan.key] ? store.plan.key : "balanced";
     const plan = plansObj[planKey];
     const startStr = store.plan.start_date || todayIso();
     const doneMap = store.plan.progress[planKey] || {};
 
-    $("#planSelect").innerHTML = Object.values(plansObj)
-      .map((p) => `<option value="${p.key}" ${p.key === planKey ? "selected" : ""}>${escapeHtml(p.name)}</option>`)
+    $("#planSelect").innerHTML = `<option value="none" ${disabled ? "selected" : ""}>Desativado (sem plano anual)</option>` +
+      Object.values(plansObj)
+      .map((p) => `<option value="${p.key}" ${!disabled && p.key === planKey ? "selected" : ""}>${escapeHtml(p.name)}</option>`)
       .join("");
     $("#planStartDate").value = startStr;
+    $("#planStartDate").disabled = disabled;
+    const planHeader = document.querySelector("#leftTabPlan .plan-header");
+    if (planHeader) {
+      planHeader.querySelector(".plan-stats-box").style.display = disabled ? "none" : "";
+      planHeader.querySelector(".plan-filter-tabs").style.display = disabled ? "none" : "";
+    }
+    $("#planTodayCard").style.display = disabled ? "none" : "";
+    if (disabled) {
+      $("#planDaysList").innerHTML = '<p class="empty-state">Plano anual desativado. Sua leitura de hoje continua no cartão “Leitura de hoje”. Para ativar um plano, escolha uma modalidade acima.</p>';
+      return;
+    }
 
     const startDt = new Date(startStr + "T00:00:00");
     const todayDt = new Date(todayIso() + "T00:00:00");
@@ -3359,7 +3372,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 
     if (incPlan) {
       const pkey = store.plan.key || "balanced";
-      const plan = cache.meta.plans[pkey] || cache.meta.plans.balanced;
+      const plan = pkey === "none" ? { name: "Desativado" } : (cache.meta.plans[pkey] || cache.meta.plans.balanced);
       const doneCnt = Object.keys(store.plan.progress[pkey] || {}).length;
       const pct = Math.round((doneCnt / 365) * 1000) / 10;
       sections.push(`<section class="export-section"><h2>Plano de Leitura Anual</h2><div class="card"><p><strong>Modalidade:</strong> ${escapeHtml(plan.name)}</p><p><strong>Início:</strong> ${escapeHtml(store.plan.start_date)} &nbsp;|&nbsp; <strong>Progresso:</strong> ${doneCnt} de 365 dias (${pct}%)</p><div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div></div></section>`);
