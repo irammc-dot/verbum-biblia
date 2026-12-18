@@ -4030,7 +4030,7 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
           <span class="votd-ref">${escapeHtml(refLabel)} (NTLH)</span>
           <button type="button" class="btn-ghost-sm" id="btnVotdOpen" aria-label="Abrir ${escapeHtml(refLabel)} na NTLH" style="margin-left:8px">Abrir</button>`;
         $("#btnVotdOpen").addEventListener("click", async () => {
-          dailyRange = { bookId: vb, chapter: vc, from: vv, to: vv };
+          dailyRange = [{ b: vb, c: vc, from: vv, to: vv }];
           if (state.bibleId !== NTLH_ID) { state.bibleId = NTLH_ID; renderBibleTabs(); renderComparePopover(); }
           await loadChapter(vb, vc, vv, true);
         });
